@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FABS – Smart Shopping</title>
+
+<style>
+:root{
+    --bg:#f1f3f6;
+    --text:#000;
+    --card:#fff;
+    --nav:#131921;
+}
+.dark{
+    --bg:#121212;
+    --text:#fff;
+    --card:#1e1e1e;
+    --nav:#000;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{background:var(--bg);color:var(--text);}
+
+/* NAVBAR */
+nav{
+    background:var(--nav);
+    color:white;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+nav h1{color:#ff9f00;}
+nav a{margin-left:15px;cursor:pointer;color:white;text-decoration:none;}
+.toggle{background:#ff9f00;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;}
+
+/* HERO */
+.hero{
+    background:#2874f0;
+    color:white;
+    padding:30px;
+    text-align:center;
+}
+
+/* SEARCH */
+.search{
+    display:flex;
+    width:70%;
+    margin:20px auto;
+}
+.search input{flex:1;padding:10px;}
+.search button{padding:10px;background:#ff9f00;border:none;}
+
+/* PRODUCTS */
+.products{
+    padding:30px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+.card{
+    background:var(--card);
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+.card img{width:100%;height:160px;object-fit:cover;}
+.price{color:green;font-weight:bold;}
+button{margin-top:8px;padding:8px;background:#ff9f00;border:none;cursor:pointer;}
+
+/* PAGES */
+.page{display:none;padding:30px;}
+.active{display:block;}
+.item{background:var(--card);padding:10px;margin:10px 0;border-radius:5px;}
+
+/* AI */
+.ai{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:280px;
+    background:var(--card);
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+.ai-header{
+    background:#131921;
+    color:white;
+    padding:10px;
+    text-align:center;
+}
+.ai-body{
+    height:180px;
+    padding:10px;
+    overflow-y:auto;
+    font-size:14px;
+}
+.ai-input{display:flex;}
+.ai-input input{flex:1;padding:8px;border:none;}
+.ai-input button{background:#ff9f00;border:none;padding:8px;}
+
+/* FOOTER */
+footer{
+    background:var(--nav);
+    color:white;
+    text-align:center;
+    padding:15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+<h1>FABS</h1>
+<div>
+<a onclick="show('home')">Home</a>
+<a onclick="show('cart')">Cart (<span id="count">0</span>)</a>
+<a onclick="show('orders')">Orders</a>
+<button class="toggle" onclick="darkMode()">🌙</button>
+</div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<section class="hero">
+<h2>Smart Shopping with FABS AI</h2>
+<p>Clothes • Food • Electronics • Furniture</p>
+</section>
+
+<div class="search">
+<input id="searchInput" placeholder="Search products...">
+<button onclick="search()">Search</button>
+</div>
+
+<section class="products" id="products">
+
+<!-- 20+ PRODUCTS -->
+<script>
+const productData=[
+["Sneakers","shoes",2999,"https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f"],
+["T-Shirt","cloth",799,"https://images.unsplash.com/photo-1520975916090-3105956dac38"],
+["Jeans","cloth",1499,"https://images.unsplash.com/photo-1512436991641-6745cdb1723f"],
+["Jacket","cloth",3499,"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c"],
+["Sofa","furniture",15999,"https://images.unsplash.com/photo-1582582494700-62cfc66fddbb"],
+["Chair","furniture",3999,"https://images.unsplash.com/photo-1567016526105-22dbf1a4c89f"],
+["Dining Table","furniture",18999,"https://images.unsplash.com/photo-1578898887808-6a9b2d92f8d6"],
+["Smartphone","electronics",14999,"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"],
+["Laptop","electronics",54999,"https://images.unsplash.com/photo-1517336714731-489689fd1ca8"],
+["Headphones","electronics",1999,"https://images.unsplash.com/photo-1518441987050-8b33f2b6c58a"],
+["Bluetooth Speaker","speaker",2499,"https://images.unsplash.com/photo-1585386959984-a4155228f36c"],
+["Smart Watch","electronics",3999,"https://images.unsplash.com/photo-1519744792095-2f2205e87b6f"],
+["Pizza","food",399,"https://images.unsplash.com/photo-1548365328-5c7fbd7f1a20"],
+["Burger","food",199,"https://images.unsplash.com/photo-1550547660-d9450f859349"],
+["Coffee","food",149,"https://images.unsplash.com/photo-1509042239860-f550ce710b93"],
+["Mixer","electronics",2999,"https://images.unsplash.com/photo-1585386959984-a4155228f36c"],
+["Bed","furniture",24999,"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"],
+["Lamp","furniture",1299,"https://images.unsplash.com/photo-1505691938895-1758d7feb511"],
+["Shoes","shoes",2599,"https://images.unsplash.com/photo-1523275335684-37898b6baf30"],
+["Backpack","bag",1999,"https://images.unsplash.com/photo-1512436991641-6745cdb1723f"]
+];
+
+document.write(productData.map(p=>`
+<div class="card" data-name="${p[1]} ${p[0].toLowerCase()}">
+<img src="${p[3]}">
+<h3>${p[0]}</h3>
+<p class="price">₹${p[2]}</p>
+<button onclick="addCart('${p[0]}',${p[2]})">Add to Cart</button>
+</div>`).join(""));
+</script>
+
+</section>
+</div>
+
+<!-- CART -->
+<div id="cart" class="page">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<button onclick="order()">Place Order</button>
+</div>
+
+<!-- ORDERS -->
+<div id="orders" class="page">
+<h2>Order History</h2>
+<div id="orderItems"></div>
+</div>
+
+<!-- AI ASSISTANT -->
+<div class="ai">
+<div class="ai-header">FABS AI Assistant</div>
+<div class="ai-body" id="chat">
+<p><b>AI:</b> Hi! Search products, add to cart, or place orders.</p>
+</div>
+<div class="ai-input">
+<input id="aiText" placeholder="Ask something...">
+<button onclick="aiSend()">Send</button>
+</div>
+</div>
+
+<footer>
+<p>© 2025 FABS | Demo Smart E-Commerce</p>
+</footer>
+
+<script>
+let cart=[],orders=[];
+
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+renderCart(); renderOrders();
+}
+
+function addCart(n,p){
+cart.push({n,p});
+document.getElementById("count").innerText=cart.length;
+alert("Added to cart");
+}
+
+function renderCart(){
+let c=document.getElementById("cartItems"); c.innerHTML="";
+cart.forEach(i=>c.innerHTML+=`<div class="item">${i.n} - ₹${i.p}</div>`);
+}
+
+function order(){
+if(!cart.length) return alert("Cart empty");
+orders=orders.concat(cart); cart=[];
+document.getElementById("count").innerText=0;
+show('orders');
+}
+
+function renderOrders(){
+let o=document.getElementById("orderItems"); o.innerHTML="";
+orders.forEach(i=>o.innerHTML+=`<div class="item">${i.n} - ₹${i.p}</div>`);
+}
+
+function search(){
+let v=document.getElementById("searchInput").value.toLowerCase();
+document.querySelectorAll(".card").forEach(c=>{
+c.style.display=c.dataset.name.includes(v)?"block":"none";
+});
+}
+
+function darkMode(){document.body.classList.toggle("dark");}
+
+function aiSend(){
+let chat=document.getElementById("chat");
+let t=document.getElementById("aiText").value;
+if(!t) return;
+chat.innerHTML+=`<p><b>You:</b> ${t}</p>`;
+chat.innerHTML+=`<p><b>AI:</b> Use search, cart, and order pages to shop easily.</p>`;
+document.getElementById("aiText").value="";
+chat.scrollTop=chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>

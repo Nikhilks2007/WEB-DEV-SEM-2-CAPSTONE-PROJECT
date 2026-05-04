@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FABS – Amazon Style Store</title>
+
+<style>
+/* ===== THEME ===== */
+:root{
+    --bg:#f1f3f6;
+    --text:#000;
+    --card:#fff;
+    --nav:#131921;
+    --accent:#ff9f00;
+}
+.dark{
+    --bg:#121212;
+    --text:#fff;
+    --card:#1e1e1e;
+    --nav:#000;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{background:var(--bg);color:var(--text);}
+
+/* ===== HEADER ===== */
+header{
+    background:var(--nav);
+    color:white;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+header h1{color:var(--accent);}
+header input{
+    width:40%;
+    padding:8px;
+    border-radius:4px;
+    border:none;
+}
+header button{
+    background:var(--accent);
+    border:none;
+    padding:8px 12px;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+/* ===== NAV ===== */
+nav{
+    background:#232f3e;
+    padding:10px;
+}
+nav span{
+    color:white;
+    margin-right:15px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+/* ===== HERO ===== */
+.hero{
+    background:url("https://images.unsplash.com/photo-1523275335684-37898b6baf30") center/cover;
+    color:white;
+    padding:60px;
+    text-shadow:0 2px 5px #000;
+    animation:fadeIn 1.2s;
+}
+
+/* ===== PRODUCTS ===== */
+.products{
+    padding:30px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+}
+.card{
+    background:var(--card);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 5px 15px rgba(0,0,0,0.15);
+    transition:transform 0.3s, box-shadow 0.3s;
+    animation:slideUp 0.6s;
+}
+.card:hover{
+    transform:translateY(-10px) scale(1.02);
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+}
+.card img{
+    width:100%;
+    height:160px;
+    object-fit:cover;
+}
+.card h3{padding:10px;}
+.price{padding:0 10px;color:green;font-weight:bold;}
+.card button{
+    margin:10px;
+    width:90%;
+    background:var(--accent);
+    border:none;
+    padding:8px;
+    cursor:pointer;
+}
+
+/* ===== PAGES ===== */
+.page{display:none;}
+.active{display:block;}
+.box{
+    background:var(--card);
+    padding:10px;
+    margin:10px;
+    border-radius:5px;
+}
+
+/* ===== AI ===== */
+.ai{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    width:260px;
+    background:var(--card);
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+.ai-head{
+    background:var(--nav);
+    color:white;
+    padding:8px;
+    text-align:center;
+}
+.ai-body{
+    height:160px;
+    padding:8px;
+    overflow:auto;
+    font-size:14px;
+}
+.ai-input{display:flex;}
+.ai-input input{flex:1;padding:6px;border:none;}
+.ai-input button{background:var(--accent);border:none;padding:6px;}
+
+/* ===== ANIMATIONS ===== */
+@keyframes slideUp{
+    from{transform:translateY(30px);opacity:0;}
+    to{transform:translateY(0);opacity:1;}
+}
+@keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+<h1>FABS</h1>
+<input id="search" placeholder="Search products like Amazon...">
+<button onclick="toggleDark()">🌙</button>
+<button onclick="show('cart')">Cart (<span id="count">0</span>)</button>
+<button onclick="show('orders')">Orders</button>
+</header>
+
+<!-- NAV -->
+<nav>
+<span onclick="show('home')">All</span>
+<span>Clothes</span>
+<span>Electronics</span>
+<span>Food</span>
+<span>Furniture</span>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+
+<section class="hero">
+<h2>Welcome to FABS</h2>
+<p>Amazon-style smart shopping experience</p>
+</section>
+
+<section class="products" id="products"></section>
+</div>
+
+<!-- CART -->
+<div id="cart" class="page">
+<h2 style="padding:20px;">Your Cart</h2>
+<div id="cartItems"></div>
+<button onclick="placeOrder()" style="margin:20px;">Place Order</button>
+</div>
+
+<!-- ORDERS -->
+<div id="orders" class="page">
+<h2 style="padding:20px;">Order History</h2>
+<div id="orderItems"></div>
+</div>
+
+<!-- AI -->
+<div class="ai">
+<div class="ai-head">FABS AI Assistant</div>
+<div class="ai-body" id="chat">
+<p><b>AI:</b> Hello! Search, add to cart, and place orders.</p>
+</div>
+<div class="ai-input">
+<input id="aiText" placeholder="Ask me...">
+<button onclick="aiSend()">Send</button>
+</div>
+</div>
+
+<script>
+const data=[
+["Sneakers",2999,"https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f"],
+["T-Shirt",799,"https://images.unsplash.com/photo-1520975916090-3105956dac38"],
+["Jeans",1499,"https://images.unsplash.com/photo-1512436991641-6745cdb1723f"],
+["Jacket",3499,"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c"],
+["Sofa",15999,"https://images.unsplash.com/photo-1582582494700-62cfc66fddbb"],
+["Chair",3999,"https://images.unsplash.com/photo-1567016526105-22dbf1a4c89f"],
+["Smartphone",14999,"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"],
+["Laptop",54999,"https://images.unsplash.com/photo-1517336714731-489689fd1ca8"],
+["Headphones",1999,"https://images.unsplash.com/photo-1518441987050-8b33f2b6c58a"],
+["Speaker",2499,"https://images.unsplash.com/photo-1585386959984-a4155228f36c"],
+["Pizza",399,"https://images.unsplash.com/photo-1548365328-5c7fbd7f1a20"],
+["Burger",199,"https://images.unsplash.com/photo-1550547660-d9450f859349"],
+["Coffee",149,"https://images.unsplash.com/photo-1509042239860-f550ce710b93"],
+["Bed",24999,"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"],
+["Lamp",1299,"https://images.unsplash.com/photo-1505691938895-1758d7feb511"],
+["Backpack",1999,"https://images.unsplash.com/photo-1512436991641-6745cdb1723f"],
+["Watch",3999,"https://images.unsplash.com/photo-1519744792095-2f2205e87b6f"],
+["Mixer",2999,"https://images.unsplash.com/photo-1585386959984-a4155228f36c"],
+["Shoes",2599,"https://images.unsplash.com/photo-1523275335684-37898b6baf30"],
+["Table",18999,"https://images.unsplash.com/photo-1578898887808-6a9b2d92f8d6"]
+];
+
+let cart=[],orders=[];
+const products=document.getElementById("products");
+
+data.forEach(p=>{
+products.innerHTML+=`
+<div class="card">
+<img src="${p[2]}">
+<h3>${p[0]}</h3>
+<p class="price">₹${p[1]}</p>
+<button onclick="addCart('${p[0]}',${p[1]})">Add to Cart</button>
+</div>`;
+});
+
+function addCart(n,p){
+cart.push({n,p});
+document.getElementById("count").innerText=cart.length;
+}
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+render();
+}
+function render(){
+document.getElementById("cartItems").innerHTML=cart.map(i=>`<div class="box">${i.n} - ₹${i.p}</div>`).join("");
+document.getElementById("orderItems").innerHTML=orders.map(i=>`<div class="box">${i.n} - ₹${i.p}</div>`).join("");
+}
+function placeOrder(){
+orders=orders.concat(cart); cart=[]; document.getElementById("count").innerText=0;
+show("orders");
+}
+function toggleDark(){document.body.classList.toggle("dark");}
+function aiSend(){
+let t=document.getElementById("aiText").value;
+let chat=document.getElementById("chat");
+if(!t) return;
+chat.innerHTML+=`<p><b>You:</b> ${t}</p><p><b>AI:</b> Please use search and cart like Amazon.</p>`;
+document.getElementById("aiText").value="";
+chat.scrollTop=chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
